@@ -1,14 +1,14 @@
 #include "display.h"
 
 
-extern I2C_HandleTypeDef hi2c1;
+//extern I2C_HandleTypeDef hi2c1;
 
 /*
  * @brief Initialize OLED display and clear display
  * @param None
  * @retval None
  */
-void Display_Init(void) {
+void display_Init(void) {
 	ssd1306_Init();
 
 	// Clear Screen
@@ -23,13 +23,13 @@ void Display_Init(void) {
 
 /*
  * @brief Write typing speed on OLED display
- * @param numCharsTyped is the number of characters typed in last 60 seconds
+ * @param curSpeed is the average typing speed in the last 60 seconds
  * @retval None
  */
-void Display_WriteSpeed(uint16_t numCharsTyped) {
+void display_WriteSpeed(uint16_t curSpeed) {
 	char charBuffer[20];
 	ssd1306_SetCursor(25, 25);
-	snprintf(charBuffer, sizeof(charBuffer), "%d char/min", numCharsTyped);
+	snprintf(charBuffer, sizeof(charBuffer), "%d char/min", curSpeed);
 	ssd1306_WriteString(charBuffer, Font_7x10, White);
 	ssd1306_UpdateScreen();
 }
@@ -39,7 +39,7 @@ void Display_WriteSpeed(uint16_t numCharsTyped) {
  * @param None
  * @retval None
  */
-void Display_ClearSpeed() {
+void display_ClearSpeed() {
 	// Erase the previous number
 	for (int y = 25; y < 25 + 12; y++) {
 		for (int x = 25; x < 128; x++) {

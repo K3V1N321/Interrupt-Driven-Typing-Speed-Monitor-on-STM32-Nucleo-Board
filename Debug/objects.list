@@ -1,5 +1,6 @@
 "./Core/Src/display.o"
 "./Core/Src/main.o"
+"./Core/Src/speed_moving_average.o"
 "./Core/Src/ssd1306.o"
 "./Core/Src/ssd1306_fonts.o"
 "./Core/Src/stm32f4xx_hal_msp.o"

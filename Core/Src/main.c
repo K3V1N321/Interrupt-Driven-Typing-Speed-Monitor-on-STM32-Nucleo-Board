@@ -50,9 +50,10 @@ UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 uint32_t delay = BASE_DELAY;
+uint8_t mode = 0;
 volatile uint8_t resetFlag = 0;
 volatile uint8_t timerFlag = 0;
-volatile uint16_t curNumCharsTyped = 0;
+volatile uint8_t numCharsTyped = 0;
 uint8_t byteReceived;
 
 
@@ -81,21 +82,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  uint8_t maxPeriods = WINDOW_SEC / PERIOD_TIME_SEC;
-  uint8_t lastBufferIndex = maxPeriods - 1;
-  uint16_t curNumCharsTypedCopy = 0;
-  uint16_t curSpeed = 0;
-  uint16_t prevAverage = 0;
-  uint16_t curAverage = 0;
-  uint16_t speedBuffer[WINDOW_SEC / PERIOD_TIME_SEC] = {0};
-
-  uint16_t runningTotal = 0;
-  uint8_t periods = 1;
-  uint8_t start = 0;
-  uint8_t end = 0;
-  uint8_t periodPassed = 0;
-
-
 
   /* USER CODE END 1 */
 
@@ -128,7 +114,7 @@ int main(void)
   // Enable  timer interrupt mode
   HAL_TIM_Base_Start_IT(&htim2);
 
-  Display_Init();
+  display_Init();
 
   /* USER CODE END 2 */
 
@@ -140,86 +126,23 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 
-	if (resetFlag) {
-		__disable_irq();
-		runningTotal = 0;
-		periods = 0;
-		start = 0;
-		end = 0;
+//	if (resetFlag) {
+//		__disable_irq();
+//		runningTotal = 0;
+//		periods = 0;
+//		start = 0;
+//		end = 0;
+//
+//		numCharsTyped = 0;
+//		timerFlag = 0;
+//		resetFlag = 0;
+//		__enable_irq();
+//		display_ClearSpeed();
+//		display_WriteSpeed(0);
+//		continue;
+//	}
 
-		curNumCharsTyped = 0;
-		timerFlag = 0;
-		resetFlag = 0;
-		__enable_irq();
-		Display_ClearSpeed();
-		Display_WriteSpeed(0);
-		continue;
-	}
-
-
-	// Identify when 5 sec period passed and need to do work
-	__disable_irq();
-	periodPassed = timerFlag;
-	timerFlag = 0;
-	__enable_irq();
-
-
-	if (periodPassed) {
-		// Get new number of chars typed
-		__disable_irq();
-		curNumCharsTypedCopy = curNumCharsTyped;
-		curNumCharsTyped = 0;
-		__enable_irq();
-
-
-		// Convert to numbers of speed (chars per minute)
-		curSpeed = curNumCharsTypedCopy * 12;
-
-		// If at least 36 periods (3 minutes has passed)
-		if (periods == maxPeriods) {
-			// Decrease running total by oldest period
-			runningTotal -= speedBuffer[start];
-			// Update index of oldest period
-			if (start == lastBufferIndex) {
-				start = 0;
-			}
-			else {
-				start++;
-			}
-		}
-		else {
-			periods++;
-		}
-
-		// Increase runningTotal by this period's speed
-		runningTotal += curSpeed;
-
-
-		curAverage = (int)(runningTotal / periods);
-
-		if (curAverage != prevAverage) {
-			Display_ClearSpeed();
-			// Display the average number of chars typed
-			Display_WriteSpeed(curAverage);
-			prevAverage = curAverage;
-		}
-
-
-
-		// Store this period's speed to buffer
-		speedBuffer[end] = curSpeed;
-
-
-		// Update next index for buffer
-		if (end == lastBufferIndex) {
-			end = 0;
-		}
-		else {
-			end++;
-		}
-
-		periodPassed  = 0;
-	}
+	handle_speed_moving_average();
   }
   /* USER CODE END 3 */
 }
@@ -300,7 +223,7 @@ static void MX_I2C1_Init(void)
 }
 
 /**
-  * @brief TIM2 Initialization Function
+  * @brief TIM2 Initialization Function (configued for an interrupt every 0.5 seconds)
   * @param None
   * @retval None
   */
@@ -428,15 +351,18 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
 }
 
 /*
- * @brief Callback function for when letter key is pressed
+ * @brief Callback function for when a key is pressed
  * @param huart pointer to UART
  * @retval None
  */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 	if (huart->Instance == USART2) {
-		if (byteReceived >= 65 && byteReceived <= 90) {
-			curNumCharsTyped++;
+		if (mode == 0) {
+			if (is_character(byteReceived)) {
+				numCharsTyped++;
+			}
 		}
+
 	}
 	HAL_UART_Receive_IT(huart, &byteReceived, 1);
 }

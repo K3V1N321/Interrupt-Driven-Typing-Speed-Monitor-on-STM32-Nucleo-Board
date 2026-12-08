@@ -32,9 +32,12 @@ extern "C" {
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
+#include <stdbool.h>
 #include "ssd1306.h"
 #include "ssd1306_fonts.h"
 #include "display.h"
+#include "byte_value_check.h"
+#include "speed_moving_average.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
@@ -51,6 +54,9 @@ extern "C" {
 /* USER CODE BEGIN EM */
 
 /* USER CODE END EM */
+
+extern volatile uint8_t timerFlag;
+extern volatile uint8_t numCharsTyped;
 
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);

@@ -1,12 +1,12 @@
-#ifndef DISPLAY_H
-#define DISPLAY_H
+#ifndef __DISPLAY_H
+#define __DISPLAY_H
 
 #include "ssd1306.h"
 #include "ssd1306_fonts.h"
 #include <stdio.h>
 
-void Display_Init(void);
-void Display_WriteSpeed(uint16_t numCharsTyped);
-void Display_ClearSpeed(void);
+void display_Init(void);
+void display_WriteSpeed(uint16_t numCharsTyped);
+void display_ClearSpeed(void);
 
-#endif
+#endif /* __DISPLAY_H */
